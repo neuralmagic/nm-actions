@@ -24,8 +24,11 @@ runs:
     - id: upload
       run: |
         pip3 install twine
-        twine upload --verbose -u ${{ inputs.username }} -p ${{ inputs.password }} ${{ inputs.whl }}
-        SUCCESS=$?
-        echo "status=${STATUS}" >> "$GITHUB_OUTPUT"
+        SUCCESS=0
+        twine upload --verbose ${{ inputs.whl }} || SUCCESS=$?
+        echo "status=${SUCCESS}" >> "$GITHUB_OUTPUT"
         exit ${SUCCESS}
       shell: bash
+      env:
+        TWINE_USERNAME: ${{ inputs.username }}
+        TWINE_PASSWORD: ${{ inputs.password }}
