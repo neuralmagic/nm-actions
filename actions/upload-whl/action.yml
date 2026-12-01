@@ -36,8 +36,11 @@ runs:
         else
           PORT=":${PORT}"
         fi
-        twine upload --verbose -u ${{ inputs.username }} -p ${{ inputs.password }} --repository-url http://${{ inputs.server }}${PORT}/ ${{ inputs.whl }}
-        SUCCESS=$?
-        echo "status=${STATUS}" >> "$GITHUB_OUTPUT"
+        SUCCESS=0
+        twine upload --verbose --repository-url http://${{ inputs.server }}${PORT}/ ${{ inputs.whl }} || SUCCESS=$?
+        echo "status=${SUCCESS}" >> "$GITHUB_OUTPUT"
         exit ${SUCCESS}
       shell: bash
+      env:
+        TWINE_USERNAME: ${{ inputs.username }}
+        TWINE_PASSWORD: ${{ inputs.password }}
