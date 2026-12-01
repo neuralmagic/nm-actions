@@ -39,7 +39,7 @@ runs:
         python -m pip install --upgrade pip
         python -m pip install ./
     - name: Determine Build Number
-      if: ${{ inputs.build_type }} == 'dev'
+      if: inputs.build_type == 'dev'
       id: get_pr_number
       run: |
         if [ -z "${{ github.event.pull_request.number }}" ]; then
@@ -51,15 +51,21 @@ runs:
         fi
     - name: Finalize package toml
       run: |
-        toml_finalizer --build_type=${{ inputs.build_type }} --dev_build_number=${{ env.BUILD_NUMBER }}
+        if [ -n "${BUILD_NUMBER}" ]; then
+          toml_finalizer --build_type=${{ inputs.build_type }} --dev_build_number=${BUILD_NUMBER}
+        else
+          toml_finalizer --build_type=${{ inputs.build_type }}
+        fi
     - name: Build package
       id: build
       run: |
         python3 -m tox -e build
-        echo "WHEEL=$(find dist -name '*.whl')" >> $GITHUB_ENV
-        echo "TAR=$(find dist -name '*.tar.gz')" >> $GITHUB_ENV
-        echo "wheel=${{ env.WHEEL }}" >> $GITHUB_OUTPUT
-        echo "tar=${{ env.TAR }}" >> $GITHUB_OUTPUT
+        WHEEL=$(find dist -name '*.whl')
+        TAR=$(find dist -name '*.tar.gz')
+        echo "WHEEL=${WHEEL}" >> $GITHUB_ENV
+        echo "TAR=${TAR}" >> $GITHUB_ENV
+        echo "wheel=${WHEEL}" >> $GITHUB_OUTPUT
+        echo "tar=${TAR}" >> $GITHUB_OUTPUT
     - name: Authenticate to GCP
       if: ${{ inputs.publish_nm_pypi }}
       uses: google-github-actions/auth@v2.1.3
